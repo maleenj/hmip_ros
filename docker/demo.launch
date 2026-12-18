@@ -1,0 +1,22 @@
+<launch>
+  <!-- Same predictor configuration as hmip_framework/launch/dataset_full_pipeline.launch,
+       without the mediapipe trackers and image_view (docker/synthetic_reach.py
+       publishes the tracker topics instead; see docker/run_demo.sh). -->
+  <arg name="objects" default="$(find hmip_framework)/config/object_locations_dataset01.yaml"/>
+
+  <node name="predict_hand_vf" pkg="hmip_framework" type="predict_hand_vf.py" output="log">
+    <rosparam command="load" file="$(arg objects)"/>
+    <param name="beta" value="1"/>
+    <param name="disc_param" value="0.05"/>
+  </node>
+
+  <node name="predict_gaze" pkg="hmip_framework" type="predict_gaze.py" output="log">
+    <rosparam command="load" file="$(arg objects)"/>
+    <param name="gaze_hit_threshold" value="0.985"/>
+  </node>
+
+  <node name="predict_nbc" pkg="hmip_framework" type="predict_nbc.py" output="log">
+    <rosparam command="load" file="$(arg objects)"/>
+  </node>
+
+</launch>
